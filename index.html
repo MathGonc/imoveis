@@ -145,7 +145,7 @@ fila.splice(0,lote.length);falhas=0;fila.forEach(p=>opera(e,p));E=e;mostra();avi
 catch{falhas++;avisa(lote,falhas<4?'Sem conexão. Tentando de novo…':'Não salvou. Toque de novo.');if(falhas<4)setTimeout(envia,falhas*2000)}
 indo=false;if(fila.length&&!falhas)envia()};
 const muda=(p,c)=>{opera(E,p);fila.push(p);falhas=0;mostra(c);envia()};
-const carrega=async()=>{if(indo||fila.length)return;try{const r=await pede('GET');if(indo||fila.length)return;E=limpa(r);mostra();ESTADO.textContent='';return true}catch{ESTADO.textContent='A classificação salva não carregou. Recarregue a página.'}};
+const carrega=async()=>{for(let t=1;t<6;t++){if(indo||fila.length)return;try{const r=await pede('GET');if(indo||fila.length)return;E=limpa(r);mostra();ESTADO.textContent='';return true}catch{if(t>1)ESTADO.textContent='Buscando a classificação salva…';await new Promise(r=>setTimeout(r,t*1200))}}ESTADO.textContent='A classificação salva não carregou. Recarregue a página.'};
 for(const c of document.querySelectorAll('article')){const id=c.dataset.id;c.querySelector('.sobe').onclick=()=>muda({id,d:-1},c);c.querySelector('.desce').onclick=()=>muda({id,d:1},c);c.querySelectorAll('.marca button').forEach(b=>b.onclick=()=>muda({id,marca:E.marcas[id]==b.dataset.m?null:b.dataset.m},c))}
 for(const b of B)b.onclick=()=>{const[k,s]=b.dataset.o.split(',');[...L.children].sort((x,y)=>(x.dataset[k]-y.dataset[k])*s).forEach(x=>L.append(x));L.classList.toggle('outra',k!='n');B.forEach(x=>x.setAttribute('aria-pressed',x==b))};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)carrega()});addEventListener('beforeunload',ev=>{if(fila.length)ev.preventDefault()});
